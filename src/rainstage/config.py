@@ -34,6 +34,10 @@ LIVE_ATTRIBUTION_SUBTITLE = (
 FIXTURE_ATTRIBUTION_SUBTITLE = (
     "Fixture: which cells the synthetic Ridge uses. Does not rescue live skill."
 )
+LIVE_RMSE_SUBTITLE = (
+    "Yesterday wins. A model that loses should not be read as a runoff map."
+)
+FIXTURE_RMSE_SUBTITLE = "Fixture RMSE. Does not rescue live skill."
 NWIS_DV_URL = (
     "https://waterservices.usgs.gov/nwis/dv/?format=json&sites={site}"
     "&startDT={start}&endDT={end}&parameterCd={code}&siteStatus=all"

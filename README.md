@@ -2,7 +2,7 @@
 
 Does rain on the Nora basin help you guess tomorrow's stage?
 
-Most days, no. Yesterday at Nora is still closer (RMSE 1.03 ft). Rain-sum plus yesterday's discharge is 2.58. The 178-pixel Ridge is 3.19 RMSE and 0.84 MAE (the simple rain sum is 0.83 MAE). With 89 summer training days there are not enough events for Stage IV pixels on the 1,219 mi² Nora drainage to beat yesterday at USGS 03351000, and a linear rain sum overshoots the 15 Aug crest.
+Most days, no. Yesterday at Nora is still closer (RMSE 1.03 ft). Rain-sum plus yesterday's discharge is 2.58. The 7-feature Ridge is 3.19 RMSE and 0.84 MAE (the simple rain sum is 0.83 MAE). With 89 summer training days there are not enough events for Stage IV pixels on the 1,219 mi² Nora drainage to beat yesterday at USGS 03351000, and a linear rain sum overshoots the 15 Aug crest.
 
 So this is not "rain pixels found the flood." It is "today looks like yesterday, and the Ridge does not beat that."
 
@@ -14,9 +14,9 @@ Live negative result is commit `e41fd69`. This tree does not read `p_sfha`. The 
 
 Figure 1. Live holdout at USGS **03351000**: observed stage, persistence, and the 7-feature Ridge (basin-mean rain lags 0 to 3, last-day Q, day-of-year). Lines at 11.00 ft and 21.18 ft. August 2026 shaded. Persistence is the bar.
 
-![Figure 2. Attribution](logs/nora_live/attribution.png)
+![Figure 2. RMSE bars](logs/nora_live/rmse_bars.png)
 
-Figure 2. Where Ridge looks, not source areas for the flood. A model that loses to persistence should not be read as a runoff map.
+Figure 2. Yesterday RMSE 1.03 ft beats rain-sum 2.58 and Ridge 3.19. Yesterday wins; a model that loses should not be read as a runoff map.
 
 ## Why this was expected, and still worth shipping
 
@@ -37,7 +37,7 @@ Locked from `e41fd69` / `logs/nora_live/stage_c_report.json`. RMSE and MAE in fe
 | Persistence | 1.03 | 0.50 |
 | Climatology | 3.42 | 1.49 |
 | Rain-sum + Q_lag | 2.58 | 0.83 |
-| 178-pixel Ridge | 3.19 | 0.84 |
+| 7-feature Ridge | 3.19 | 0.84 |
 
 ## Next tree, if any
 

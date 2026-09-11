@@ -2,7 +2,7 @@
 
 Public GitHub. MIT. Question: Can Stage IV rain on the 1,219 mi² Nora drainage, plus last-day discharge, predict gage height at USGS 03351000?
 
-Live answer at `e41fd69`: no, not on this sample, not with this Ridge. Persistence is the bar. Fixture skill does not rescue live. Figure 2 is where Ridge looks, not a runoff map.
+Live answer at `e41fd69`: no, not on this sample, not with this Ridge. Persistence is the bar. Fixture skill does not rescue live. Figure 2 is RMSE bars: yesterday wins. Attribution grid stays in JSON.
 
 This tree does not read `p_sfha`. Do not edit https://github.com/martialsystems/indiana_flood_completion or https://github.com/martialsystems/white_river_stage_inundation. Do not paint a wet mask. Do not start hourly MRMS as v1, QPF, WTP/substations, or a third figure.
 

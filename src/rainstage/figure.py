@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Martial Systems LLC
-"""Two figures: holdout hydrograph, then Stage IV pixel attribution."""
+"""Two figures: holdout hydrograph, then yesterday vs rain-sum vs Ridge RMSE."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import numpy as np
 from rainstage.claims import require_clean
 from rainstage.config import (
     CREST_STAGE_FT,
-    FIXTURE_ATTRIBUTION_SUBTITLE,
+    FIXTURE_RMSE_SUBTITLE,
     FLOOD_STAGE_FT,
     GAGE_ID,
-    LIVE_ATTRIBUTION_SUBTITLE,
+    LIVE_RMSE_SUBTITLE,
     MAX_FIGURES,
 )
 from rainstage.errors import FigureCapError
@@ -23,6 +23,10 @@ from rainstage.errors import FigureCapError
 def _cap(n: int) -> None:
     if n > MAX_FIGURES:
         raise FigureCapError(f"this tree stops at {MAX_FIGURES} figures")
+
+
+def _fmt_ft(v: float) -> str:
+    return f"{float(v):.2f}"
 
 
 def write_hydrograph(dest: Path, *, fit: dict[str, Any], title: str, subtitle: str) -> Path:
@@ -51,7 +55,7 @@ def write_hydrograph(dest: Path, *, fit: dict[str, Any], title: str, subtitle: s
         lab = j == 0
         ax.plot(dates[a:b], y_obs[a:b], color="#222222", lw=1.6, label="observed stage" if lab else None)
         ax.plot(dates[a:b], y_pers[a:b], color="#7a7a7a", lw=1.0, ls="--", label="persistence" if lab else None)
-        ax.plot(dates[a:b], y_a[a:b], color="#1b6ca8", lw=1.3, label="model A" if lab else None)
+        ax.plot(dates[a:b], y_a[a:b], color="#1b6ca8", lw=1.3, label="Ridge" if lab else None)
     ax.axhline(FLOOD_STAGE_FT, color="#b36b00", lw=0.9, ls=":", label=f"{FLOOD_STAGE_FT:.2f} ft flood stage")
     ax.axhline(CREST_STAGE_FT, color="#9b1b30", lw=0.9, ls=":", label=f"{CREST_STAGE_FT:.2f} ft 2026-08-15")
     ax.axvspan(
@@ -68,6 +72,38 @@ def write_hydrograph(dest: Path, *, fit: dict[str, Any], title: str, subtitle: s
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
     fig.text(0.5, 0.02, subtitle, ha="center", fontsize=8)
     fig.subplots_adjust(bottom=0.16, top=0.88, left=0.10, right=0.98)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(dest, dpi=130)
+    plt.close(fig)
+    return dest
+
+
+def write_rmse_bars(dest: Path, *, fit: dict[str, Any], title: str, subtitle: str) -> Path:
+    require_clean(title, source="fig2_title")
+    require_clean(subtitle, source="fig2_sub")
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    skill = fit["skill"]
+    labels = ["yesterday", "rain-sum + Q_lag", "Ridge"]
+    vals = [
+        float(skill["persistence"]["rmse_ft"]),
+        float(skill["baseline"]["rmse_ft"]),
+        float(skill["model_a"]["rmse_ft"]),
+    ]
+    colors = ["#7a7a7a", "#b36b00", "#1b6ca8"]
+    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    bars = ax.bar(range(len(vals)), vals, color=colors)
+    ax.bar_label(bars, labels=[_fmt_ft(v) for v in vals], fontsize=8, padding=2)
+    ax.set_xticks(range(len(labels)))
+    ax.set_xticklabels(labels, fontsize=9)
+    ax.set_ylabel("RMSE (ft)")
+    ax.set_ylim(0, max(vals) * 1.22)
+    ax.set_title(title, fontsize=10)
+    fig.text(0.5, 0.03, subtitle, ha="center", fontsize=8)
+    fig.subplots_adjust(bottom=0.16, top=0.88, left=0.14, right=0.98)
     dest.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(dest, dpi=130)
     plt.close(fig)
@@ -143,21 +179,58 @@ def restamp_attribution_caption(path: Path, *, subtitle: str) -> Path:
     return path
 
 
+def restamp_hydrograph_caption(path: Path, *, subtitle: str) -> Path:
+    """Replace the footer on an existing hydrograph PNG. Does not re-fit."""
+    require_clean(subtitle, source="fig1_sub")
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    img = np.asarray(plt.imread(path), dtype=float)
+    if img.max() > 1.0:
+        img = img / 255.0
+    rgb = img[..., :3] if img.ndim == 3 else img
+    ink = rgb.min(axis=2) if rgb.ndim == 3 else rgb
+    rows = np.where(ink < 0.97)[0]
+    cols = np.where(ink.min(axis=0) < 0.97)[0]
+    r0, r1 = int(rows[0]), int(rows[-1]) + 1
+    c0, c1 = int(cols[0]), int(cols[-1]) + 1
+    r1 = r0 + int(0.93 * (r1 - r0))
+    crop = img[max(0, r0 - 8) : r1, max(0, c0 - 8) : min(img.shape[1], c1 + 8)]
+    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    ax.imshow(crop)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_title("")
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    fig.text(0.5, 0.02, subtitle, ha="center", fontsize=8)
+    fig.subplots_adjust(bottom=0.10, top=0.99, left=0.01, right=0.99)
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+    return path
+
+
 def write_two(log_dir: Path, *, fit: dict[str, Any], live: bool = False) -> list[Path]:
-    sub = LIVE_ATTRIBUTION_SUBTITLE if live else FIXTURE_ATTRIBUTION_SUBTITLE
-    paths = [
-        write_hydrograph(
-            log_dir / "hydrograph.png",
+    log_dir.mkdir(parents=True, exist_ok=True)
+    paths: list[Path] = []
+    if fit.get("holdout"):
+        paths.append(
+            write_hydrograph(
+                log_dir / "hydrograph.png",
+                fit=fit,
+                title=f"{GAGE_ID} holdout hydrograph: rain-to-stage nowcast",
+                subtitle="Observed, persistence, Ridge. Lines at 11.00 ft and 21.18 ft. August 2026 shaded.",
+            )
+        )
+    paths.append(
+        write_rmse_bars(
+            log_dir / "rmse_bars.png",
             fit=fit,
-            title=f"{GAGE_ID} holdout hydrograph: rain-to-stage nowcast",
-            subtitle="Observed, persistence, model A. Lines at 11.00 ft and 21.18 ft. August 2026 shaded.",
-        ),
-        write_attribution(
-            log_dir / "attribution.png",
-            fit=fit,
-            title=f"{GAGE_ID} Stage IV pixels: holdout |coefficient|",
-            subtitle=sub,
-        ),
-    ]
+            title=f"{GAGE_ID} holdout RMSE: yesterday vs rain models",
+            subtitle=LIVE_RMSE_SUBTITLE if live else FIXTURE_RMSE_SUBTITLE,
+        )
+    )
     _cap(len(paths))
     return paths

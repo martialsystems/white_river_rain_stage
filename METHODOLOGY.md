@@ -2,7 +2,7 @@
 
 Question: Can Stage IV rain on the 1,219 mi² Nora drainage, plus last-day discharge, predict gage height at USGS 03351000?
 
-Live answer at `e41fd69`, this sample, this Ridge: no. Persistence RMSE 1.03 ft. Rain-sum plus yesterday's Q 2.58. 178-pixel Ridge 3.19 RMSE, MAE tied with the two-feature rain model. Fixture skill does not rescue live.
+Live answer at `e41fd69`, this sample, this Ridge: no. Persistence RMSE 1.03 ft. Rain-sum plus yesterday's Q 2.58. 7-feature Ridge 3.19 RMSE, MAE tied with the two-feature rain model. Fixture skill does not rescue live.
 
 ## Layers
 
@@ -19,7 +19,7 @@ Same-day Stage IV (lag 0) is a nowcast of that day's stage from rain that alread
 
 **A (skill).** Ridge on basin-mean rain at lags 0, 1, 2, 3 days; last-day Q; day-of-year sine and cosine. Compared to persistence (yesterday's stage) and Ridge on rain-sum + Q_lag. RMSE and MAE in feet on the temporal holdout. Persistence is the bar.
 
-**B (attribution).** Ridge on the vector of Stage IV cell 24 h accumulations plus last-day Q. About 178 cells on this drainage. The grid is where Ridge looks, not source areas for the flood. A model that loses to persistence should not be read as a runoff map.
+**B (attribution).** Ridge on the vector of Stage IV cell 24 h accumulations plus last-day Q. About 178 cells on this drainage. The public figure is RMSE bars (yesterday vs rain-sum vs Ridge). The attribution grid remains in JSON, not as the public figure.
 
 Random row splits are banned. Train through water year 2024 (through 2024-09-30). Hold out from 2024-10-01. August 2026 is not in train. Future rain (negative lag) is refused.
 
