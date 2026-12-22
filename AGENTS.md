@@ -1,6 +1,6 @@
 # Agent notes: white_river_rain_stage
 
-Public GitHub. MIT. Question: Can Stage IV rain on the 1,219 mi² Nora drainage, plus last-day discharge, predict gage height at USGS 03351000?
+Public GitHub. MITNC-1.0. Question: Can Stage IV rain on the 1,219 mi² Nora drainage, plus last-day discharge, predict gage height at USGS 03351000?
 
 Live answer at `e41fd69`: no, not on this sample, not with this Ridge. Persistence is the bar. Fixture skill does not rescue live. Figure 2 is RMSE bars: yesterday wins. Attribution grid stays in JSON.
 
